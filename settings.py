@@ -22,6 +22,8 @@ jumpPower = -12
 
 groundY = screenHeight - ballRadius
 
+groundLevel = groundY + ballRadius
+
 goalWidth = 20
 
 totalStage = 3

@@ -17,11 +17,20 @@ clock = pygame.time.Clock()
 ui = UI(screen, clock)
 
 ui.startScreen()
+
+ui.fadeOut()
+
 ui.nicknameScreen()
 
+ui.fadeOut()
+
 stageManager = StageManager()
+
 selectedStage = ui.stageSelect()
+
 stageManager.loadStage(selectedStage)
+
+ui.fadeIn()
 
 player = Player()
 
@@ -42,6 +51,8 @@ while running:
 
         if event.type == pygame.MOUSEBUTTONDOWN:
             if ui.checkStageButton(event.pos):
+                ui.fadeOut()
+
                 selectedStage = ui.stageSelect()
 
                 stageManager.loadStage(selectedStage)
@@ -52,16 +63,24 @@ while running:
 
                 player.reset()
 
+                ui.fadeIn()
+
     player.update(stageManager.getWalls())
 
     stageClear = stageManager.update(player)
 
     if stageClear:
+        ui.fadeOut()
+
         ui.resultScreen(stageManager.currentStage, stageManager.getStageScore())
+
+        ui.fadeIn()
 
         gameClear = stageManager.nextStage()
 
         if gameClear:
+            ui.fadeOut()
+
             screen.fill(black)
 
             clearText = pygame.font.SysFont(None, titleFontSize).render("GAME CLEAR", True, green)
@@ -72,13 +91,19 @@ while running:
 
             pygame.time.wait(3000)
 
+            ui.fadeIn()
+
             running = False
         else:
+            ui.fadeOut()
+
             spawnX, spawnY = stageManager.getSpawn()
 
             player.setSpawn(spawnX, spawnY)
 
             player.reset()
+
+            ui.fadeIn()
 
             if stageManager.currentStage > ui.unlockedStage:
                 ui.unlockedStage = stageManager.currentStage
@@ -86,8 +111,6 @@ while running:
     screen.fill(black)
 
     stageManager.draw(screen)
-
-    pygame.draw.rect(screen, goalColor, (screenWidth - goalWidth, 0, goalWidth, screenHeight))
 
     player.draw(screen)
 

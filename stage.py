@@ -1,6 +1,47 @@
 from settings import *
 from obstacle import Wall, Spike, SlowBlock
 from star import StarManager
+from particle import ParticleManager
+import math, pygame
+
+class GoalFlag:
+    def __init__(self):
+        self.x = screenWidth - 80
+
+        self.groundY = screenHeight
+
+        self.poleHeight = 170
+
+        self.flagWidth = 45
+
+        self.flagHeight = 28
+
+        self.time = 0
+
+    def update(self):
+        self.time += 0.08
+
+    def draw(self, screen):
+        poleTop = self.groundY - self.poleHeight
+
+        poleBottom = self.groundY
+
+        pygame.draw.line(screen, (220, 220, 220), (self.x, poleBottom), (self.x, poleTop), 4)
+
+        points = []
+
+        for i in range(6):
+            px = self.x + i * (self.flagWidth / 5)
+
+            py = (poleTop + math.sin(self.time + i * 0.7) * 4)
+
+            points.append((px, py))
+
+        points.append((self.x + self.flagWidth, poleTop + self.flagHeight))
+
+        points.append((self.x, poleTop + self.flagHeight))
+
+        pygame.draw.polygon(screen, (40, 220, 40), points)
 
 class StageManager:
     def __init__(self):
@@ -10,7 +51,9 @@ class StageManager:
         self.spikes = []
         self.slowBlocks = []
 
+        self.goalFlag = GoalFlag()
         self.starManager = StarManager()
+        self.particleManager = ParticleManager()
 
         self.spawnX = ballRadius
         self.spawnY = groundY
@@ -31,17 +74,17 @@ class StageManager:
             self.spawnY = groundY
 
             self.walls = [
-                Wall(350, groundY - 80, 30, 80),
-                Wall(850, groundY - 100, 30, 100)
+                Wall(350, groundLevel - 80, 30, 80),
+                Wall(850, groundLevel - 100, 30, 100)
             ]
 
             self.spikes = [
-                Spike(550, groundY - spikeHeight),
-                Spike(1250, groundY - spikeHeight)
+                Spike(550, groundLevel - spikeHeight),
+                Spike(1250, groundLevel - spikeHeight)
             ]
 
             self.slowBlocks = [
-                SlowBlock(700, groundY - 30, 100, 30)
+                SlowBlock(700, groundLevel - 30, 100, 30)
             ]
 
             self.starManager.load([
@@ -54,20 +97,20 @@ class StageManager:
             self.spawnY = groundY
 
             self.walls = [
-                Wall(300, groundY - 70, 30, 70),
-                Wall(750, groundY - 120, 30, 120),
-                Wall(1200, groundY - 90, 30, 90)
+                Wall(300, groundLevel - 70, 30, 70),
+                Wall(750, groundLevel - 120, 30, 120),
+                Wall(1200, groundLevel - 90, 30, 90)
             ]
 
             self.spikes = [
-                Spike(500, groundY - spikeHeight),
-                Spike(1000, groundY - spikeHeight),
-                Spike(1450, groundY - spikeHeight)
+                Spike(500, groundLevel - spikeHeight),
+                Spike(1000, groundLevel - spikeHeight),
+                Spike(1450, groundLevel - spikeHeight)
             ]
 
             self.slowBlocks = [
-                SlowBlock(820, groundY - 30, 120, 30),
-                SlowBlock(1350, groundY - 30, 100, 30)
+                SlowBlock(820, groundLevel - 30, 120, 30),
+                SlowBlock(1350, groundLevel - 30, 100, 30)
             ]
 
             self.starManager.load([
@@ -80,15 +123,15 @@ class StageManager:
             self.spawnY = groundY
 
             self.walls = [
-                Wall(250, groundY - 90, 30, 90),
-                Wall(700, groundY - 120, 30, 120),
-                Wall(1150, groundY - 110, 30,110)
+                Wall(250, groundLevel - 90, 30, 90),
+                Wall(700, groundLevel - 120, 30, 120),
+                Wall(1150, groundLevel - 110, 30,110)
             ]
 
             self.spikes = [
-                Spike(450, groundY - spikeHeight),
-                Spike(900, groundY - spikeHeight),
-                Spike(1400, groundY - spikeHeight)
+                Spike(450, groundLevel - spikeHeight),
+                Spike(900, groundLevel - spikeHeight),
+                Spike(1400, groundLevel - spikeHeight)
             ]
 
             self.slowBlocks = [
@@ -103,15 +146,22 @@ class StageManager:
             ])
 
     def update(self, player):
+        self.goalFlag.update()
+
         for spike in self.spikes:
             spike.update(player)
 
         for block in self.slowBlocks:
             block.update(player)
 
-        self.starManager.update(player)
+        collectedStars = self.starManager.update(player)
 
-        if player.x >= self.goalX:
+        for starX, starY in collectedStars:
+            self.particleManager.createStarEffect(starX, starY)
+
+        self.particleManager.update()
+
+        if player.x >= self.goalFlag.x - 20:
             return True
 
         return False
@@ -126,7 +176,11 @@ class StageManager:
         for block in self.slowBlocks:
             block.draw(screen)
 
+        self.particleManager.draw(screen)
+
         self.starManager.draw(screen)
+
+        self.goalFlag.draw(screen)
 
     def getWalls(self):
         return self.walls

@@ -14,9 +14,9 @@ class UI:
 
         self.titleFont = pygame.font.SysFont(None, titleFontSize)
 
-        self.menuFont = pygame.font.SysFont(None, menuFontSize)
+        self.menuFont = pygame.font.SysFont("dotum", menuFontSize)
 
-        self.normalFont = pygame.font.SysFont(None, normalFontSize)
+        self.normalFont = pygame.font.SysFont("dotum", normalFontSize)
 
         self.stageButton = pygame.Rect(screenWidth - 230, 20, 200, 50)
 
@@ -143,32 +143,58 @@ class UI:
                 if i == self.selectedStage:
                     arrowText = self.menuFont.render("▶", True, white)
 
-                    self.screen.blit(arrowText, (screenWidth // 2 - 180, 250 + (i - 1) * 80))
+                    arrowRect = arrowText.get_rect(center=(screenWidth // 2 - 185, 267 + (i - 1) * 80))
 
-                self.screen.blit(stageText, (screenWidth // 2 - stageText.get_width() // 2, 250 + (i - 1) * 80))
+                    self.screen.blit(arrowText, arrowRect)
+
+                    rect = pygame.Rect(screenWidth // 2 - 150, 240 + (i - 1) * 80, 300, 55)
+
+                    pygame.draw.rect(self.screen, (70, 70, 70), rect, border_radius=12)
+
+                    pygame.draw.rect(self.screen, white, rect, 2, border_radius=12)
+
+                textRect = stageText.get_rect(center=(screenWidth // 2, 267 + (i - 1) * 80))
+
+                self.screen.blit(stageText, textRect)
 
             pygame.display.flip()
 
             self.clock.tick(fps)
 
     def drawHud(self, stage, score):
-        stageText = self.normalFont.render(f"Stage : {stage}", True, white)
-
-        scoreText = self.normalFont.render(f"Stars : {score}", True, yellow)
-
+        stageText = self.normalFont.render(f"Stage: {stage}", True, white)
         nameText = self.normalFont.render(self.nickname, True, white)
 
-        self.screen.blit(stageText, (20, 20))
+        panel = pygame.Surface((250, 120), pygame.SRCALPHA)
 
-        self.screen.blit(scoreText, (20, 60))
+        panel.fill((40, 40, 40, 170))
 
-        self.screen.blit(nameText, (20, 100))
+        self.screen.blit(panel, (15, 15))
+
+        pygame.draw.rect(self.screen, white, (15, 15, 250, 120), 2, border_radius=12)
+
+        for i in range(starPerStage):
+            if i < score:
+                star = "★"
+                color = yellow
+            else:
+                star = "☆"
+                color = gray
+
+            starText = self.normalFont.render(star, True, color)
+
+            self.screen.blit(starText, (35 + i * 35, 67))
+
+        self.screen.blit(stageText, (35, 30))
+        self.screen.blit(nameText, (35, 90))
 
         pygame.draw.rect(self.screen, gray, self.stageButton)
 
-        buttonText = self.normalFont.render("STAGE SELECT", True, black)
+        buttonText = self.normalFont.render("MENU", True, black)
 
-        self.screen.blit(buttonText, (self.stageButton.x + 10, self.stageButton.y + 10))
+        buttonRect = buttonText.get_rect(center=self.stageButton.center)
+
+        self.screen.blit(buttonText, buttonRect)
 
     def checkStageButton(self, position):
         if self.stageButton.collidepoint(position):
@@ -203,5 +229,33 @@ class UI:
                 self.screen.blit(rendered, (screenWidth // 2 - rendered.get_width() // 2, 150 + index * 70))
 
             pygame.display.flip()
+
+            self.clock.tick(fps)
+
+    def fadeIn(self):
+        fade = pygame.Surface((screenWidth, screenHeight))
+
+        fade.fill(black)
+
+        for alpha in range(255, -1, -15):
+            fade.set_alpha(alpha)
+
+            self.screen.blit(fade, (0, 0))
+
+            pygame.display.update()
+
+            self.clock.tick(fps)
+
+    def fadeOut(self):
+        fade = pygame.Surface((screenWidth, screenHeight))
+
+        fade.fill(black)
+
+        for alpha in range(0, 256, 15):
+            fade.set_alpha(alpha)
+
+            self.screen.blit(fade, (0, 0))
+
+            pygame.display.update()
 
             self.clock.tick(fps)
